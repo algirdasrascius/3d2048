@@ -30,20 +30,13 @@
       <aside>
         <div class="panel">
           <h3>Move</h3>
-          <div class="dpad">
-            <button data-dir="up" title="Up (↑ / Q)">↑</button>
-            <button data-dir="left" title="Left (← / A)">←</button>
-            <button data-dir="right" title="Right (→ / D)">→</button>
-            <button data-dir="down" title="Down (↓ / E)">↓</button>
-          </div>
-          <div class="depth">
-            <button data-dir="away" title="Push away (W)">Away ⤴</button>
-            <button data-dir="toward" title="Pull toward (S)">Toward ⤵</button>
-          </div>
+          <div id="gizmo"></div>
           <p class="hint">
-            <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> move on screen,
-            <kbd>W</kbd>/<kbd>S</kbd> push away / pull toward you.
-            Directions follow the camera — drag to rotate, scroll to zoom.
+            Click an arrow, or press the key on its label.
+            Each key always moves along the same arrow — as seen from the
+            starting view: <kbd>←</kbd><kbd>→</kbd> left / right,
+            <kbd>↑</kbd><kbd>↓</kbd> up / down, <kbd>W</kbd>/<kbd>S</kbd>
+            away / toward you. Drag the board to rotate, scroll to zoom.
             <kbd>R</kbd> resets the view, <kbd>N</kbd> starts a new game.
           </p>
           <label class="spacing">

@@ -1,10 +1,24 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { SIZE, type Axis, type Direction, type Game, type MoveResult, type Vec3 } from './game.ts';
+import { SIZE, type Direction, type Game, type MoveResult, type Vec3 } from './game.ts';
 import { tileColors } from './colors.ts';
 
 export type ScreenDir = 'left' | 'right' | 'up' | 'down' | 'away' | 'toward';
+
+/**
+ * Fixed move for each key direction, as seen from the default camera
+ * (looking at the cube from the front-right-top). The mapping does not
+ * change when the view is rotated.
+ */
+export const KEY_DIRECTIONS: Record<ScreenDir, Direction> = {
+  right: { axis: 0, sign: 1 },
+  left: { axis: 0, sign: -1 },
+  up: { axis: 1, sign: 1 },
+  down: { axis: 1, sign: -1 },
+  away: { axis: 2, sign: -1 },
+  toward: { axis: 2, sign: 1 },
+};
 
 const SLIDE_MS = 130;
 const POP_MS = 160;
@@ -29,7 +43,7 @@ interface TileView {
 export class Board3D {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
-  private camera: THREE.PerspectiveCamera;
+  readonly camera: THREE.PerspectiveCamera;
   private controls: OrbitControls;
   private geometry = new RoundedBoxGeometry(TILE_SIZE, TILE_SIZE, TILE_SIZE, 4, 0.1);
   private materials = new Map<number, THREE.MeshStandardMaterial>();
@@ -130,40 +144,6 @@ export class Board3D {
     this.camera.position.set(0.5, 0.45, 0.74).normalize().multiplyScalar(dist);
     this.controls.target.set(0, 0, 0);
     this.controls.update();
-  }
-
-  /**
-   * Map a screen-relative direction to the game axis that best matches it
-   * from the current camera angle. Right, up and depth always get three
-   * different axes.
-   */
-  directionFor(screen: ScreenDir): Direction {
-    const m = this.camera.matrixWorld.elements;
-    const right = new THREE.Vector3(m[0], m[1], m[2]);
-    const up = new THREE.Vector3(m[4], m[5], m[6]);
-    const away = new THREE.Vector3(-m[8], -m[9], -m[10]);
-
-    const free: Axis[] = [0, 1, 2];
-    const pick = (vec: THREE.Vector3): Direction => {
-      let best = free[0];
-      for (const a of free) if (Math.abs(vec.getComponent(a)) > Math.abs(vec.getComponent(best))) best = a;
-      free.splice(free.indexOf(best), 1);
-      return { axis: best, sign: vec.getComponent(best) >= 0 ? 1 : -1 };
-    };
-    // Up first (camera is usually roughly upright), then right, then depth.
-    const dUp = pick(up);
-    const dRight = pick(right);
-    const dAway = pick(away);
-    const flip = (d: Direction): Direction => ({ axis: d.axis, sign: d.sign === 1 ? -1 : 1 });
-
-    switch (screen) {
-      case 'right': return dRight;
-      case 'left': return flip(dRight);
-      case 'up': return dUp;
-      case 'down': return flip(dUp);
-      case 'away': return dAway;
-      case 'toward': return flip(dAway);
-    }
   }
 
   // ---------- internals ----------

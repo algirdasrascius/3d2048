@@ -1,7 +1,8 @@
 import './style.css';
-import { Game, SIZE, WIN_VALUE } from './game.ts';
-import { Board3D, type ScreenDir } from './board3d.ts';
+import { Game, SIZE, WIN_VALUE, type Direction } from './game.ts';
+import { Board3D, KEY_DIRECTIONS, type ScreenDir } from './board3d.ts';
 import { tileColors } from './colors.ts';
+import { DirectionGizmo } from './gizmo.ts';
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
 
@@ -83,9 +84,9 @@ function newGame(): void {
   updateHud();
 }
 
-function move(screen: ScreenDir): void {
+function move(dir: Direction): void {
   if (!overlay.hidden) return;
-  const result = game.move(board.directionFor(screen));
+  const result = game.move(dir);
   if (!result.moved) return;
   board.applyMove(result, game);
   updateHud();
@@ -115,7 +116,7 @@ window.addEventListener('keydown', (e) => {
   const dir = KEYS[e.code];
   if (dir) {
     e.preventDefault();
-    move(dir);
+    move(KEY_DIRECTIONS[dir]);
   } else if (e.code === 'KeyN') {
     newGame();
   } else if (e.code === 'KeyR') {
@@ -123,9 +124,7 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-document.querySelectorAll<HTMLButtonElement>('[data-dir]').forEach((btn) =>
-  btn.addEventListener('click', () => move(btn.dataset.dir as ScreenDir)),
-);
+new DirectionGizmo($('#gizmo'), board, move);
 $('#new-game').addEventListener('click', newGame);
 $('#reset-view').addEventListener('click', () => board.resetCamera());
 $<HTMLInputElement>('#spacing').addEventListener('input', (e) =>
