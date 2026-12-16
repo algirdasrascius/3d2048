@@ -2,6 +2,9 @@
 
 2048 on a 3×3×3 cube, in the browser. TypeScript + three.js + Vite.
 
+**Play:** https://algirdasrascius.github.io/3d2048/ (deployed to GitHub Pages
+by `.github/workflows/deploy.yml` on every push to `main`).
+
 ```bash
 npm install
 npm run dev      # http://localhost:5173
